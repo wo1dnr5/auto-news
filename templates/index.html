@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우기뉴스 — 실시간 경제 대시보드</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <!-- ── HEADER ── -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">📊 우기뉴스</div>
+      <div class="header-right">
+        <span id="ws-status" class="badge badge-offline">● 연결 중...</span>
+        <span id="updated-at" class="updated-at">—</span>
+      </div>
+    </div>
+    <!-- 공포탐욕 지수 배너 -->
+    <div id="fg-bar" class="fg-bar">
+      <span id="fg-label">공포&탐욕 지수 로딩 중...</span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── 탭 네비게이션 ── -->
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="overview">전체</button>
+      <button class="tab-btn" data-tab="hot">🔥 거래량 TOP</button>
+      <button class="tab-btn" data-tab="indicators">📊 경제지표</button>
+      <button class="tab-btn" data-tab="news">뉴스</button>
+    </nav>
+
+    <!-- ── 전체 탭 ── -->
+    <div id="tab-overview" class="tab-content active">
+
+      <!-- 공포&탐욕 위젯 (풀 너비 독립 카드) -->
+      <section class="section">
+        <h2 class="section-title">😱 공포&탐욕 지수</h2>
+        <div id="fg-widget" class="fg-widget">
+
+          <!-- 왼쪽: 반원 게이지 -->
+          <div class="fg-left">
+            <div class="fg-gauge-wrap">
+              <svg class="fg-gauge" viewBox="0 0 200 110">
+                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#30363d" stroke-width="18" stroke-linecap="round"/>
+                <path id="fg-arc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#3fb950" stroke-width="18" stroke-linecap="round" stroke-dasharray="0 251"/>
+                <line id="fg-needle" x1="100" y1="100" x2="100" y2="28" stroke="#e6edf3" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="100" cy="100" r="5" fill="#e6edf3"/>
+              </svg>
+              <div class="fg-center-val">
+                <span id="fg-val-big">—</span>
+                <span id="fg-val-label">로딩 중</span>
+              </div>
+            </div>
+            <div class="fg-scale">
+              <span class="fg-scale-fear">극도 공포</span>
+              <span class="fg-scale-mid">중립</span>
+              <span class="fg-scale-greed">극도 탐욕</span>
+            </div>
+          </div>
+
+          <!-- 오른쪽: 수평 바 + 단계별 설명 -->
+          <div class="fg-right">
+            <div class="fg-bar-track">
+              <div id="fg-bar-fill" class="fg-bar-fill"></div>
+              <div id="fg-bar-thumb" class="fg-bar-thumb"></div>
+            </div>
+            <div class="fg-stages">
+              <div class="fg-stage fg-stage-ef">
+                <span class="fg-stage-range">0–24</span>
+                <span class="fg-stage-name">극도 공포</span>
+              </div>
+              <div class="fg-stage fg-stage-f">
+                <span class="fg-stage-range">25–44</span>
+                <span class="fg-stage-name">공포</span>
+              </div>
+              <div class="fg-stage fg-stage-n">
+                <span class="fg-stage-range">45–55</span>
+                <span class="fg-stage-name">중립</span>
+              </div>
+              <div class="fg-stage fg-stage-g">
+                <span class="fg-stage-range">56–74</span>
+                <span class="fg-stage-name">탐욕</span>
+              </div>
+              <div class="fg-stage fg-stage-eg">
+                <span class="fg-stage-range">75–100</span>
+                <span class="fg-stage-name">극도 탐욕</span>
+              </div>
+            </div>
+            <p id="fg-desc" class="fg-desc">—</p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 주요 지수 (독립 섹션) -->
+      <section class="section">
+        <h2 class="section-title">📈 주요 지수</h2>
+        <div id="overview-indices" class="card-grid"></div>
+      </section>
+
+      <!-- 코인 주요 -->
+      <section class="section">
+        <h2 class="section-title">₿ 주요 코인</h2>
+        <div id="overview-crypto" class="card-grid"></div>
+      </section>
+
+      <!-- 환율 -->
+      <section class="section">
+        <h2 class="section-title">💱 환율</h2>
+        <div id="overview-fx" class="card-grid"></div>
+      </section>
+
+      <!-- 원자재 -->
+      <section class="section">
+        <h2 class="section-title">🛢️ 원자재</h2>
+        <div id="overview-commodities" class="card-grid"></div>
+      </section>
+
+      <!-- 최신 뉴스 미리보기 -->
+      <section class="section">
+        <h2 class="section-title">📰 최신 뉴스</h2>
+        <div id="overview-news" class="news-list"></div>
+      </section>
+    </div>
+
+    <!-- ── 거래량 TOP 탭 ── -->
+    <div id="tab-hot" class="tab-content">
+      <p class="hot-refresh-note">※ 5분마다 자동 갱신 · 각 시장 당일 거래량 기준</p>
+      <div class="hot-grid">
+
+        <section class="hot-market-section">
+          <h2 class="hot-market-title">
+            <span class="hot-flag">🇺🇸</span> 미국
+            <span class="hot-exchange">NYSE / NASDAQ</span>
+          </h2>
+          <div id="hot-us" class="hot-list"></div>
+        </section>
+
+        <section class="hot-market-section">
+          <h2 class="hot-market-title">
+            <span class="hot-flag">🇰🇷</span> 한국
+            <span class="hot-exchange">KOSPI / KOSDAQ</span>
+          </h2>
+          <div id="hot-kr" class="hot-list"></div>
+        </section>
+
+        <section class="hot-market-section">
+          <h2 class="hot-market-title">
+            <span class="hot-flag">🇯🇵</span> 일본
+            <span class="hot-exchange">TSE (도쿄증권거래소)</span>
+          </h2>
+          <div id="hot-jp" class="hot-list"></div>
+        </section>
+
+        <section class="hot-market-section">
+          <h2 class="hot-market-title">
+            <span class="hot-flag">🇨🇳</span> 중국
+            <span class="hot-exchange">SSE / SZSE</span>
+          </h2>
+          <div id="hot-cn" class="hot-list"></div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ── 경제지표 탭 ── -->
+    <div id="tab-indicators" class="tab-content">
+      <p class="ind-refresh-note">※ 1시간마다 자동 갱신 · BLS / FRED / World Bank 기준</p>
+      <div class="ind-grid">
+
+        <section class="ind-country-section">
+          <h2 class="ind-country-title"><span class="ind-flag">🇺🇸</span> 미국 경제지표</h2>
+          <div id="ind-us"></div>
+        </section>
+
+        <section class="ind-country-section">
+          <h2 class="ind-country-title"><span class="ind-flag">🇰🇷</span> 한국 경제지표</h2>
+          <div id="ind-kr"></div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ── 뉴스 탭 ── -->
+    <div id="tab-news" class="tab-content">
+      <div class="news-filter">
+        <button class="filter-btn active" data-source="all">전체</button>
+        <span class="filter-divider">🇺🇸 해외</span>
+        <button class="filter-btn" data-source="WSJ">WSJ</button>
+        <button class="filter-btn" data-source="WSJ_Biz">WSJ Biz</button>
+        <button class="filter-btn" data-source="Bloomberg">Bloomberg</button>
+        <button class="filter-btn" data-source="CNBC_Markets">CNBC Markets</button>
+        <button class="filter-btn" data-source="CNBC_Economy">CNBC Economy</button>
+        <button class="filter-btn" data-source="MarketWatch">MarketWatch</button>
+        <button class="filter-btn" data-source="FT">Financial Times</button>
+        <button class="filter-btn" data-source="Economist">Economist</button>
+        <button class="filter-btn" data-source="SeekingAlpha">Seeking Alpha</button>
+        <button class="filter-btn" data-source="Fortune">Fortune</button>
+        <span class="filter-divider">🇰🇷 국내</span>
+        <button class="filter-btn" data-source="한국경제">한국경제</button>
+        <button class="filter-btn" data-source="매일경제">매일경제</button>
+        <button class="filter-btn" data-source="연합뉴스">연합뉴스</button>
+      </div>
+      <div id="news-full" class="news-list full"></div>
+    </div>
+
+  </main>
+
+  <!-- ── 로딩 오버레이 ── -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <p>데이터 로딩 중...</p>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
